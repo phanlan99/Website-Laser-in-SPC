@@ -877,8 +877,8 @@ const CSS = `
 .lm-base{background:radial-gradient(ellipse 80% 70% at 50% 50%,#1c2845 0%,#111a2e 32%,#0a1020 62%,#04060b 100%)}
 .lm-grid{inset:-48px;background-image:linear-gradient(rgba(150,172,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,172,220,.07) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 65%);mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 65%);animation:lm-grid 24s linear infinite}
 .lm-core{position:absolute;left:50%;top:50%;width:80vmax;height:80vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(92,128,210,.38) 0%,rgba(52,76,140,.18) 28%,transparent 62%);transform:translate(-50%,-50%);animation:lm-core 2.4s ease-in-out infinite}
-.lm-ripple{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 56%,rgba(120,155,230,.16) 64%,rgba(214,184,128,.1) 67.5%,transparent 71%);transform:translate(-50%,-50%) scale(.03);opacity:0;animation:lm-ripple 12s cubic-bezier(.16,.6,.3,1) infinite;will-change:transform,opacity}
-.lm-p{position:absolute;bottom:-12px;border-radius:50%;background:rgba(222,192,138,.85);box-shadow:0 0 6px rgba(222,192,138,.8);opacity:0;animation:lm-rise linear infinite}
+.lm-ripple{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 56%,rgba(120,155,230,.16) 64%,rgba(127,163,255,.1) 67.5%,transparent 71%);transform:translate(-50%,-50%) scale(.03);opacity:0;animation:lm-ripple 12s cubic-bezier(.16,.6,.3,1) infinite;will-change:transform,opacity}
+.lm-p{position:absolute;bottom:-12px;border-radius:50%;background:rgba(150,185,255,.85);box-shadow:0 0 6px rgba(127,163,255,.8);opacity:0;animation:lm-rise linear infinite}
 .lm-vignette{z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.6) 100%)}
 
 /* Sân khấu: dùng container query để co giãn theo vùng hiển thị (kể cả khi có sidebar) */
@@ -888,17 +888,17 @@ const CSS = `
 /* Tiêu đề khắc laser */
 .lm-title{margin:0;text-align:center}
 .lm-title-wrap{position:relative;display:inline-block}
-.lm-title-text{display:inline-block;white-space:nowrap;font-size:clamp(1.1rem,4.2cqw,3.25rem);font-weight:700;line-height:1.15;letter-spacing:.16em;padding-left:.16em;background:linear-gradient(100deg,#b8955a 0%,#f6e4b8 20%,#c9a467 38%,#8f6f3d 52%,#f6e4b8 74%,#b8955a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(214,184,128,.28));clip-path:inset(-20% 100% -20% 0);animation:lm-engrave 1.8s cubic-bezier(.65,0,.35,1) .3s forwards,lm-shimmer 8s linear 2.2s infinite}
+.lm-title-text{display:inline-block;white-space:nowrap;font-size:clamp(1.1rem,4.2cqw,3.25rem);font-weight:700;line-height:1.15;letter-spacing:.16em;padding-left:.16em;background:linear-gradient(100deg,#4f7dff 0%,#cfe0ff 20%,#7ea3ff 38%,#2f5bea 52%,#cfe0ff 74%,#4f7dff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(79,125,255,.38));clip-path:inset(-20% 100% -20% 0);animation:lm-engrave 1.8s cubic-bezier(.65,0,.35,1) .3s forwards,lm-shimmer 8s linear 2.2s infinite}
 .lm-title-scan{position:absolute;top:-16%;bottom:-16%;left:0;right:0;pointer-events:none;animation:lm-scan 1.8s cubic-bezier(.65,0,.35,1) .3s both}
 .lm-title-beam{position:absolute;left:-1px;top:0;bottom:0;width:2px;border-radius:2px;background:linear-gradient(to bottom,transparent,#ffd9a0 25%,#fff 50%,#ffd9a0 75%,transparent);box-shadow:0 0 12px 3px rgba(255,140,60,.7),0 0 32px 8px rgba(255,110,40,.3)}
 .lm-title-rule{display:flex;align-items:center;gap:10px;width:min(60%,360px);margin:clamp(8px,1.6cqh,18px) auto 0;animation:lm-rule .9s cubic-bezier(.2,.75,.2,1) 1.9s both}
-.lm-title-rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#b8955a)}
-.lm-title-rule i:last-child{background:linear-gradient(270deg,transparent,#b8955a)}
-.lm-title-rule b{width:7px;height:7px;transform:rotate(45deg);border:1px solid #d6b880}
+.lm-title-rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#5b8cff)}
+.lm-title-rule i:last-child{background:linear-gradient(270deg,transparent,#5b8cff)}
+.lm-title-rule b{width:7px;height:7px;transform:rotate(45deg);border:1px solid #7fa3ff}
 
 /* Hàng 3 máy: cao bằng nhau, chia đều khoảng cách tới 2 rìa */
 .lm-row{--h:min(60cqh,62cqw,680px);position:relative;width:min(100%,1400px);display:flex;align-items:flex-end;justify-content:space-evenly}
-.lm-row::after{content:"";position:absolute;left:0;right:0;bottom:-4%;height:14%;z-index:-1;background:radial-gradient(ellipse at center,rgba(110,145,235,.28),rgba(214,184,128,.06) 45%,transparent 70%);filter:blur(8px)}
+.lm-row::after{content:"";position:absolute;left:0;right:0;bottom:-4%;height:14%;z-index:-1;background:radial-gradient(ellipse at center,rgba(110,145,235,.28),rgba(127,163,255,.06) 45%,transparent 70%);filter:blur(8px)}
 .lm-m{position:relative}
 
 /* Lắp ráp máy */

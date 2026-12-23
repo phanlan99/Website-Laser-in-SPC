@@ -7,22 +7,31 @@ import { createPortal } from "react-dom";
 import { appFont } from "@/lib/fonts";
 
 /* ------------------------------------------------------------------ */
-/*  Nền đồng bộ với BackgroundLaser: xanh than tối, quầng sáng xanh,   */
-/*  lưới kỹ thuật mờ 48px và điểm nhấn màu đồng                        */
+/*  Nền không họa tiết, khớp với mép trái trang chủ (BackgroundLaser): */
+/*  gradient tỏa từ tâm #111a2e → #0a1020 → #04060b + vignette tối     */
+/*  → ở rìa trang màu gần như đen ánh xanh, giữa sáng hơn mép trên/dưới.*/
+/*  Màu chủ đạo: xanh dương – đồng bộ chữ "NEW LASER MARKING" trang chủ.*/
+/*  Đổi màu sidebar: sửa SIDEBAR_BASE / SIDEBAR_GRADIENT.              */
 /* ------------------------------------------------------------------ */
-const GRID =
-  "linear-gradient(rgba(150,172,220,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(150,172,220,.045) 1px, transparent 1px)";
+/** Chữ thương hiệu: in hoa, giãn chữ, gradient xanh giống tiêu đề trang chủ */
+const BRAND_TEXT =
+  "whitespace-nowrap bg-gradient-to-r from-[#cfe0ff] via-[#7ea3ff] to-[#4f7dff] bg-clip-text font-bold uppercase tracking-[0.14em] text-transparent";
+
+const SIDEBAR_BASE = "#070a14";
+const SIDEBAR_GRADIENT =
+  "radial-gradient(120% 55% at 100% 50%, rgba(28,40,69,.55) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #04060b 0%, #090e1b 50%, #04060b 100%)";
+const HEADER_GRADIENT =
+  "radial-gradient(60% 160% at 50% 100%, rgba(28,40,69,.5) 0%, transparent 70%), " +
+  "linear-gradient(90deg, #04060b 0%, #090e1b 50%, #04060b 100%)";
 
 const SURFACE: CSSProperties = {
-  backgroundColor: "#0a1020",
-  backgroundImage: `radial-gradient(140% 55% at 50% 0%, rgba(92,128,210,.24) 0%, rgba(52,76,140,.08) 45%, transparent 75%), ${GRID}, linear-gradient(180deg, #111a2e 0%, #0a1020 55%, #070b16 100%)`,
-  backgroundSize: "auto, 48px 48px, 48px 48px, auto",
+  backgroundColor: SIDEBAR_BASE,
+  backgroundImage: SIDEBAR_GRADIENT,
 };
-
 const HEADER_SURFACE: CSSProperties = {
-  backgroundColor: "#0a1020",
-  backgroundImage:
-    "radial-gradient(70% 160% at 50% 0%, rgba(92,128,210,.22) 0%, transparent 70%), linear-gradient(180deg, #111a2e 0%, #0a1020 100%)",
+  backgroundColor: SIDEBAR_BASE,
+  backgroundImage: HEADER_GRADIENT,
 };
 
 /* ------------------------------------------------------------------ */
@@ -158,45 +167,20 @@ const getYear = () => new Date().getFullYear();
 /* ------------------------------------------------------------------ */
 /*  Các khối dùng chung                                                */
 /* ------------------------------------------------------------------ */
-/** Viền sáng màu đồng ở mép phải – giống đường kẻ dưới tiêu đề nền */
-const EdgeGlow = () => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#d6b880]/55 to-transparent"
-  />
-);
-
-function Ornament() {
-  return (
-    <div className="flex items-center gap-2" aria-hidden>
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#d6b880]/70" />
-      <span className="h-1.5 w-1.5 rotate-45 border border-[#d6b880]" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#d6b880]/70" />
-    </div>
-  );
-}
-
 function Logo({ compact, onNavigate }: { compact: boolean; onNavigate?: () => void }) {
   return (
-    <div className={compact ? "px-3 pb-5 pt-8" : "px-6 pb-6 pt-9"}>
+    <div className={`border-b border-white/15 ${compact ? "mb-4 px-3 pb-5 pt-8" : "mb-4 px-6 pb-6 pt-9"}`}>
       <Link
         href="/"
         onClick={onNavigate}
         aria-label="Laser Marking – Trang chủ"
-        className="group flex flex-col items-center gap-3 rounded-lg text-center text-[#d6b880] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6b880]"
+        className="flex flex-col items-center gap-3 rounded-lg text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
-        <span className="drop-shadow-[0_0_12px_rgba(214,184,128,0.35)]">
+        <span className="text-[#7fa3ff] drop-shadow-[0_0_10px_rgba(79,125,255,.45)]">
           <LogoMark size={compact ? 38 : 48} />
         </span>
-        {!compact && (
-          <span className="whitespace-nowrap text-xl font-semibold tracking-[0.01em] text-[#e6ebf5] transition-colors group-hover:text-white">
-            Laser Marking
-          </span>
-        )}
+        {!compact && <span className={`${BRAND_TEXT} text-lg`}>Laser Marking</span>}
       </Link>
-      <div className={compact ? "mt-5" : "mt-6"}>
-        <Ornament />
-      </div>
     </div>
   );
 }
@@ -226,19 +210,15 @@ function NavList({
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                className={`group relative flex items-center rounded-lg py-2.5 text-[15px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#d6b880] ${
+                className={`group relative flex items-center rounded-lg py-2.5 text-base focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
                   compact ? "justify-center px-0" : "gap-3 px-3.5"
                 } ${
                   active
-                    ? "bg-[#5c80d2]/15 text-[#f6e4b8] ring-1 ring-inset ring-[#d6b880]/25 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-[#d6b880] before:shadow-[0_0_10px_rgba(214,184,128,0.8)]"
-                    : "text-[#aab4c8] hover:bg-white/[0.05] hover:text-[#e6ebf5]"
+                    ? "bg-gradient-to-r from-[#2f5bea] to-[#4f7dff] font-semibold text-white shadow-[0_4px_14px_-4px_rgba(47,91,234,.6)]"
+                    : "font-medium text-[#c9d3ea] hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <span
-                  className={`shrink-0 transition-colors ${
-                    active ? "text-[#d6b880]" : "text-[#7d89a3] group-hover:text-[#e6ebf5]"
-                  }`}
-                >
+                <span className={`shrink-0 ${active ? "text-white" : "text-[#8fa6d8] group-hover:text-white"}`}>
                   {item.icon}
                 </span>
 
@@ -247,7 +227,7 @@ function NavList({
                 {compact && (
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute left-full top-1/2 z-30 ml-4 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#d6b880]/30 bg-[#0f172b] px-2.5 py-1 text-[13px] font-medium text-[#e6ebf5] opacity-0 shadow-lg shadow-black/40 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                    className="pointer-events-none absolute left-full top-1/2 z-30 ml-4 -translate-y-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#090e1b] px-2.5 py-1 text-sm font-medium text-white opacity-0 shadow-lg group-hover:opacity-100 group-focus-visible:opacity-100"
                   >
                     {item.label}
                   </span>
@@ -331,19 +311,17 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
       <aside
         aria-label="Điều hướng chính"
         style={SURFACE}
-        className={`${appFont.className} relative hidden shrink-0 flex-col text-[#e6ebf5] shadow-[8px_0_32px_rgba(0,0,0,0.35)] transition-[width] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-screen ${
+        className={`${appFont.className} relative hidden shrink-0 flex-col text-white transition-[width] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-screen ${
           collapsed ? "lg:w-20" : "lg:w-64"
         }`}
       >
-        <EdgeGlow />
-
         <button
           type="button"
           onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}
           aria-expanded={!collapsed}
           title={collapsed ? "Mở rộng" : "Thu gọn"}
-          className="absolute -right-4 top-24 z-30 flex h-8 w-8 items-center justify-center rounded-full border border-[#d6b880]/60 bg-[#0f172b] text-[#d6b880] shadow-md shadow-black/40 transition-colors hover:bg-[#16213a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d6b880]"
+          className="absolute -right-4 top-24 z-30 flex h-8 w-8 items-center justify-center rounded-full border border-[#4f7dff] bg-[#090e1b] text-[#7fa3ff] shadow-md hover:bg-[#1c2845] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7fa3ff]"
         >
           <span className={`transition-transform duration-300 motion-reduce:transition-none ${collapsed ? "rotate-180" : ""}`}>
             <ChevronLeftIcon />
@@ -353,7 +331,7 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
         <Logo compact={collapsed} />
         <NavList items={items} pathname={pathname} compact={collapsed} />
 
-        <div className="whitespace-nowrap border-t border-white/[0.06] py-5 text-center text-xs text-[#7d89a3]">
+        <div className="whitespace-nowrap border-t border-white/15 py-5 text-center text-sm text-white/80">
           {collapsed ? copyright : `${copyright} Laser Marking`}
         </div>
       </aside>
@@ -361,11 +339,11 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
       {/* ================= MOBILE: thanh trên cùng ================= */}
       <header
         style={HEADER_SURFACE}
-        className={`${appFont.className} sticky top-0 z-30 flex items-center justify-between border-b border-[#d6b880]/20 px-4 py-3 text-[#e6ebf5] lg:hidden`}
+        className={`${appFont.className} sticky top-0 z-30 flex items-center justify-between border-b border-white/15 px-4 py-3 text-white lg:hidden`}
       >
-        <Link href="/" className="flex items-center gap-2.5 text-[#d6b880]">
+        <Link href="/" className="flex items-center gap-2.5 text-[#7fa3ff]">
           <LogoMark size={30} />
-          <span className="text-lg font-semibold text-[#e6ebf5]">Laser Marking</span>
+          <span className={`${BRAND_TEXT} text-base`}>Laser Marking</span>
         </Link>
         <button
           type="button"
@@ -373,7 +351,7 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
           aria-label="Mở menu"
           aria-expanded={mobileOpen}
           aria-controls="mobile-sidebar"
-          className="rounded-lg border border-[#d6b880]/40 p-1.5 text-[#d6b880] transition-colors hover:bg-[#d6b880]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d6b880]"
+          className="rounded-lg border border-white/40 p-1.5 text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <MenuIcon />
         </button>
@@ -386,7 +364,7 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
             <div
               onClick={closeMobile}
               aria-hidden
-              className={`fixed inset-0 z-[90] bg-[#04060b]/70 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none ${
+              className={`fixed inset-0 z-[90] bg-[#04060b]/60 transition-opacity duration-300 motion-reduce:transition-none ${
                 mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             />
@@ -398,14 +376,13 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
               aria-label="Menu điều hướng"
               inert={!mobileOpen}
               style={{ ...SURFACE, transform: mobileOpen ? "translateX(0)" : "translateX(-100%)" }}
-              className="fixed inset-y-0 left-0 z-[100] flex h-dvh w-72 max-w-[85vw] flex-col text-[#e6ebf5] shadow-2xl shadow-black/60 transition-transform duration-300 ease-out motion-reduce:transition-none"
+              className="fixed inset-y-0 left-0 z-[100] flex h-dvh w-72 max-w-[85vw] flex-col text-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none"
             >
-              <EdgeGlow />
               <button
                 type="button"
                 onClick={closeMobile}
                 aria-label="Đóng menu"
-                className="absolute right-3 top-3 rounded-md p-1 text-[#7d89a3] transition-colors hover:text-[#e6ebf5] focus-visible:outline-2 focus-visible:outline-[#d6b880]"
+                className="absolute right-3 top-3 rounded-md p-1 text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
               >
                 <CloseIcon />
               </button>
@@ -413,7 +390,7 @@ function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }
               <Logo compact={false} onNavigate={closeMobile} />
               <NavList items={items} pathname={pathname} compact={false} onNavigate={closeMobile} />
 
-              <div className="border-t border-white/[0.06] px-6 py-5 text-center text-xs text-[#7d89a3]">
+              <div className="border-t border-white/15 px-6 py-5 text-center text-sm text-white/80">
                 {copyright} Laser Marking
               </div>
             </aside>

@@ -71,7 +71,35 @@ export async function StatisticsFilter({ searchParams }: SP) {
 }
 
 export function FilterSkeleton() {
-  return <div className={`${CARD} h-[150px] w-full min-[1900px]:h-[74px]`} aria-hidden />;
+  return <div className={`${CARD} h-[178px] w-full sm:h-[108px] lg:h-[62px]`} aria-hidden />;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Khoảng ngày + số bộ lọc đang áp dụng – hiện trên thanh tiêu đề cố định */
+/* ------------------------------------------------------------------ */
+export async function StatisticsRange({ searchParams }: SP) {
+  await connection();
+  const f = resolveFilters(await searchParams);
+  const active = (["aufnr", "mahang", "productType", "productMahang", "machine", "errorFilter"] as const).filter(
+    (k) => f[k],
+  ).length;
+
+  return (
+    <div className="flex shrink-0 items-center gap-2 text-xs">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e8f2] bg-[#f6f8fc] px-3 py-1 font-semibold tabular-nums text-[#3b4664]">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="text-[#2f5bea]">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M3 10h18M8 3v4M16 3v4" />
+        </svg>
+        {viDate(f.from)} – {viDate(f.to)}
+      </span>
+      {active > 0 && (
+        <span className="hidden rounded-full bg-[#1d3f8f] px-2.5 py-1 font-bold text-white sm:inline">
+          {active} bộ lọc
+        </span>
+      )}
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
