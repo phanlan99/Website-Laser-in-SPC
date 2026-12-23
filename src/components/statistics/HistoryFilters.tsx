@@ -63,7 +63,7 @@ function buildQuery(v: FilterValues): string {
 }
 
 const fieldCls =
-  "h-10 w-full rounded-lg border border-[#d9e0ec] bg-white px-3 text-sm text-[#0f1a2e] outline-none transition placeholder:text-[#a3acc2] focus:border-[#2f5bea] focus:ring-4 focus:ring-[#2f5bea]/10";
+  "h-10 w-full rounded-lg border border-[#d9e0ec] bg-white px-3 text-sm text-[#0f1a2e] outline-none placeholder:text-[#a3acc2] focus:border-[#2f5bea] focus:ring-4 focus:ring-[#2f5bea]/10";
 const labelCls = "mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#8a94ad]";
 
 /**
@@ -98,7 +98,7 @@ export default function HistoryFilters({ initial, productTypes, productMahangs, 
         e.preventDefault();
         apply(v);
       }}
-      className="rounded-2xl border border-[#e3e8f2] bg-white/80 p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_8px_24px_-12px_rgba(16,24,40,.14)] backdrop-blur-md"
+      className="rounded-2xl border border-[#e3e8f2] bg-white p-4 shadow-sm"
     >
       <div className="flex flex-col gap-4 min-[1900px]:flex-row min-[1900px]:items-end">
         {/* -------- Thời gian -------- */}
@@ -115,7 +115,7 @@ export default function HistoryFilters({ initial, productTypes, productMahangs, 
                   disabled={pending}
                   aria-pressed={active}
                   onClick={() => apply({ ...v, from: f, to: t })}
-                  className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition md:flex-none ${
+                  className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold md:flex-none ${
                     active ? "bg-white text-[#1d3f8f] shadow-sm" : "text-[#5b6785] hover:text-[#0f1a2e]"
                   }`}
                 >
@@ -211,7 +211,7 @@ export default function HistoryFilters({ initial, productTypes, productMahangs, 
                 type="button"
                 disabled={pending}
                 onClick={() => apply({ ...v, aufnr: "", mahang: "", productType: "", productMahang: "", errorFilter: "", machine: "" })}
-                className="h-10 flex-1 whitespace-nowrap rounded-lg border border-[#d9e0ec] bg-white px-4 text-sm font-semibold text-[#5b6785] transition hover:border-[#c3cbdc] hover:text-[#0f1a2e] lg:flex-none"
+                className="h-10 flex-1 whitespace-nowrap rounded-lg border border-[#d9e0ec] bg-white px-4 text-sm font-semibold text-[#5b6785] hover:border-[#c3cbdc] hover:text-[#0f1a2e] lg:flex-none"
               >
                 Xóa lọc
               </button>
@@ -219,11 +219,9 @@ export default function HistoryFilters({ initial, productTypes, productMahangs, 
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1d3f8f] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2f5bea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f5bea] disabled:cursor-wait disabled:opacity-70 lg:flex-none"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1d3f8f] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#2f5bea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f5bea] disabled:cursor-wait disabled:opacity-70 lg:flex-none"
             >
-              {pending ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              ) : (
+              {!pending && (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />

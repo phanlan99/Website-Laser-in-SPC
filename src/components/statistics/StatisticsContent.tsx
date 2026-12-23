@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import HistoryFilters from "@/components/statistics/HistoryFilters";
 import StatisticsCharts, { type StatisticsChartsProps } from "@/components/statistics/StatisticsCharts";
 import { PALETTE } from "@/components/charts/chart-kit";
@@ -30,12 +31,15 @@ function toQuery(f: Filters, omit: (keyof Filters)[] = []): string {
 const nf = new Intl.NumberFormat("vi-VN");
 const viDate = (ymd: string) => ymd.split("-").reverse().join("/");
 export const CARD =
-  "rounded-2xl border border-[#e3e8f2] bg-white/80 shadow-[0_1px_2px_rgba(16,24,40,.04),0_8px_24px_-12px_rgba(16,24,40,.14)] backdrop-blur-md";
+  "rounded-2xl border border-[#e3e8f2] bg-white shadow-sm";
 
 /* ------------------------------------------------------------------ */
 /*  Bộ lọc – chỉ cần đọc URL nên hiện ra ngay                          */
 /* ------------------------------------------------------------------ */
 export async function StatisticsFilter({ searchParams }: SP) {
+  // Báo Next.js phần này luôn chạy khi có người mở trang (không dựng sẵn lúc build),
+  // để được phép dùng new Date() khi tính khoảng ngày mặc định
+  await connection();
   const f = resolveFilters(await searchParams);
 
   let options: FilterOptions = { productTypes: [], productMahangs: [], machines: [] };
@@ -67,7 +71,7 @@ export async function StatisticsFilter({ searchParams }: SP) {
 }
 
 export function FilterSkeleton() {
-  return <div className={`${CARD} h-[150px] w-full animate-pulse min-[1900px]:h-[74px]`} aria-hidden />;
+  return <div className={`${CARD} h-[150px] w-full min-[1900px]:h-[74px]`} aria-hidden />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -128,6 +132,7 @@ export function StatCard({
 /*  Số liệu + bảng – đọc URL và truy vấn database                      */
 /* ------------------------------------------------------------------ */
 export async function StatisticsData({ searchParams }: SP) {
+  await connection();
   const f = resolveFilters(await searchParams);
 
   let rows: HistorySummary[] = [];
@@ -137,7 +142,7 @@ export async function StatisticsData({ searchParams }: SP) {
   } catch (e) {
     console.error("[statistics] Lỗi truy vấn HistoryLaser:", e);
     return (
-      <div className="rounded-2xl border border-[#f3c7c7] bg-[#fff5f5]/90 px-5 py-4 text-sm text-[#b42318] backdrop-blur-md">
+      <div className="rounded-2xl border border-[#f3c7c7] bg-[#fff5f5] px-5 py-4 text-sm text-[#b42318]">
         Không kết nối được database. Kiểm tra cấu hình trong .env.local và mạng tới máy chủ MySQL.
       </div>
     );
@@ -187,7 +192,7 @@ export async function StatisticsData({ searchParams }: SP) {
         />
         <StatCard label="Tỉ lệ hoàn thành" value={`${ratio.toFixed(1)}%`} hint="Đã khắc / Số lượng" icon="gauge" tone="violet">
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ecebf7]">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#6a55d8] to-[#2f5bea]" style={{ width: `${Math.min(100, ratio)}%` }} />
+            <div className="h-full rounded-full bg-[#2f5bea]" style={{ width: `${Math.min(100, ratio)}%` }} />
           </div>
         </StatCard>
       </section>
@@ -216,15 +221,15 @@ export function DataSkeleton() {
     <>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={`${CARD} h-[118px] animate-pulse`} />
+          <div key={i} className={`${CARD} h-[118px]`} />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3" aria-hidden>
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className={`${CARD} h-[330px] animate-pulse ${i === 0 ? "lg:col-span-2" : ""} ${i === 5 ? "lg:col-span-2 xl:col-span-3" : ""}`} />
+          <div key={i} className={`${CARD} h-[330px] ${i === 0 ? "lg:col-span-2" : ""} ${i === 5 ? "lg:col-span-2 xl:col-span-3" : ""}`} />
         ))}
       </div>
-      <div className={`${CARD} h-[520px] animate-pulse`} aria-busy="true" aria-label="Đang tải dữ liệu" />
+      <div className={`${CARD} h-[520px]`} aria-busy="true" aria-label="Đang tải dữ liệu" />
     </>
   );
 }

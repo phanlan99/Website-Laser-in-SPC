@@ -1,7 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { C, nf, useCountUp, useInView } from "@/components/charts/chart-kit";
+import { C, nf } from "@/components/charts/chart-kit";
 
 type Props = {
   value: number;
@@ -10,12 +9,11 @@ type Props = {
   size?: number;
 };
 
-/** Đồng hồ tiến độ hình vòng cung 270° – kim quét và số % đếm tăng dần */
+/** Đồng hồ tiến độ hình vòng cung 270° (tĩnh) */
 export default function GaugeChart({ value, max, errors, size = 210 }: Props) {
-  const [ref, inView] = useInView<HTMLDivElement>();
   const pct = max > 0 ? (value / max) * 100 : 0;
   const frac = Math.min(1, pct / 100);
-  const shownPct = useCountUp(pct, inView, 1400);
+  const shownPct = pct;
   const done = max > 0 && value >= max;
 
   const r = size / 2 - 16;
@@ -37,15 +35,9 @@ export default function GaugeChart({ value, max, errors, size = 210 }: Props) {
   });
 
   return (
-    <div ref={ref} data-in={inView} className="flex flex-col items-center">
+    <div className="flex flex-col items-center">
       <div className="relative" style={{ width: size, height: size * 0.86 }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Hoàn thành ${pct.toFixed(1)}%`}>
-          <defs>
-            <linearGradient id="lm-gauge" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stopColor={done ? "#34c27a" : "#6a55d8"} />
-              <stop offset="1" stopColor={color} />
-            </linearGradient>
-          </defs>
           <path d={arc} fill="none" stroke="#eef2f9" strokeWidth="16" strokeLinecap="round" />
           {ticks.map((t, i) => (
             <line key={i} x1={t.ax} y1={t.ay} x2={t.bx} y2={t.by} stroke={t.major ? "#b8c1d6" : "#dfe5ef"} strokeWidth={t.major ? 1.6 : 1} strokeLinecap="round" />
@@ -54,12 +46,10 @@ export default function GaugeChart({ value, max, errors, size = 210 }: Props) {
             d={arc}
             pathLength={1}
             fill="none"
-            stroke="url(#lm-gauge)"
+            stroke={color}
             strokeWidth="16"
             strokeLinecap="round"
             strokeDasharray={`${frac} 1`}
-            className="ch-gauge"
-            style={{ "--frac": frac } as CSSProperties}
           />
         </svg>
         <div className="pointer-events-none absolute inset-x-0 top-[34%] flex flex-col items-center">
@@ -72,7 +62,7 @@ export default function GaugeChart({ value, max, errors, size = 210 }: Props) {
           </span>
         </div>
       </div>
-      <div className="ch-fade mt-1 flex gap-2" style={{ "--d": "900ms" } as CSSProperties}>
+      <div className="mt-1 flex gap-2">
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${done ? "bg-[#e6f6ec] text-[#117a43]" : "bg-[#eaf0ff] text-[#1d3f8f]"}`}>
           {done ? "Đã khắc đủ" : `Còn ${nf.format(Math.max(0, max - value))}`}
         </span>

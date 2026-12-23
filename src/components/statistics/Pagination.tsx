@@ -51,7 +51,7 @@ export default function Pagination({ total, page, pageSize, onPage, onPageSize, 
   const start = (page - 1) * pageSize;
   const end = Math.min(total, start + pageSize);
   const btn =
-    "flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-semibold tabular-nums transition disabled:pointer-events-none disabled:opacity-35";
+    "flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-semibold tabular-nums disabled:pointer-events-none disabled:opacity-35";
   const ghost = `${btn} text-[#5b6785] hover:bg-[#eef2f9]`;
 
   return (

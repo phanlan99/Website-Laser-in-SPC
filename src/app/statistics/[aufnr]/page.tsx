@@ -17,7 +17,8 @@ type PageProps = {
 export default function AufnrDetailPage({ params, searchParams }: PageProps) {
   return (
     <div className="min-h-screen bg-[#eef2f9] lg:flex">
-      <Sidebar />
+      {/* Trang có đường dẫn động: truyền sẵn mục đang chọn, không đọc URL lúc build */}
+      <Sidebar activePath="/statistics" />
       <main className="min-w-0 flex-1">
         <BackgroundLight
           className="min-h-screen"

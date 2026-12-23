@@ -70,13 +70,6 @@ export default function ProgressLineChart({ points, target, height = 260 }: Prop
       <div ref={box} className="w-full">
         {width > 0 ? (
           <svg width={width} height={height} role="img" aria-label="Biểu đồ tiến độ khắc">
-            <defs>
-              <linearGradient id="lm-prog-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={C.ok} stopOpacity=".28" />
-                <stop offset="1" stopColor={C.ok} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
             {ticks.map((t, i) => (
               <g key={t} className="ch-fade" style={{ "--d": `${i * 60}ms` } as CSSProperties}>
                 <line x1={PAD.l} x2={width - PAD.r} y1={y(t)} y2={y(t)} stroke={i === 0 ? "#d5dbe7" : C.grid} strokeDasharray={i === 0 ? undefined : "3 4"} />
@@ -100,7 +93,7 @@ export default function ProgressLineChart({ points, target, height = 260 }: Prop
               </g>
             )}
 
-            <path d={area} fill="url(#lm-prog-area)" className="ch-area" style={{ "--d": "700ms" } as CSSProperties} />
+            <path d={area} fill={C.ok} fillOpacity=".1" className="ch-area" style={{ "--d": "700ms" } as CSSProperties} />
             <path d={d} pathLength={1} fill="none" stroke={C.ok} strokeWidth="2.4" strokeLinejoin="round" className="ch-line" />
 
             {errors.map((p) => (

@@ -58,7 +58,7 @@ export default function AufnrRecordsTable({ records, gamng, rangeLabel, initialT
   ];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#e3e8f2] bg-white/85 shadow-[0_1px_2px_rgba(16,24,40,.04),0_12px_32px_-16px_rgba(16,24,40,.18)] backdrop-blur-md">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#e3e8f2] bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-[#edf1f7] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
           <h2 className="text-[15px] font-semibold text-[#0f1a2e]">Lịch sử từng lần khắc</h2>
@@ -78,7 +78,7 @@ export default function AufnrRecordsTable({ records, gamng, rangeLabel, initialT
                 setPage(1);
                 toTop();
               }}
-              className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition sm:flex-none ${
+              className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold sm:flex-none ${
                 tab === t.key ? "bg-white text-[#0f1a2e] shadow-sm" : "text-[#5b6785] hover:text-[#0f1a2e]"
               }`}
             >
@@ -101,7 +101,7 @@ export default function AufnrRecordsTable({ records, gamng, rangeLabel, initialT
         ) : (
           <table className="w-full min-w-[960px] border-collapse text-sm">
             <thead className="sticky top-0 z-10">
-              <tr className="bg-[#f6f8fc]/95 backdrop-blur">
+              <tr className="bg-[#f6f8fc]">
                 <th className="w-14 border-b border-[#e3e8f2] px-4 py-3 text-left text-xs font-semibold text-[#8a94ad] sm:px-5">#</th>
                 {COLUMNS.map((c) => (
                   <th
@@ -121,7 +121,7 @@ export default function AufnrRecordsTable({ records, gamng, rangeLabel, initialT
                 return (
                   <tr
                     key={r.id}
-                    className={`border-b border-[#f0f3f8] transition-colors ${
+                    className={`border-b border-[#f0f3f8] ${
                       ok ? "odd:bg-white even:bg-[#fafbfe] hover:bg-[#eef3ff]" : "bg-[#fff6f5] hover:bg-[#ffeceb]"
                     }`}
                   >

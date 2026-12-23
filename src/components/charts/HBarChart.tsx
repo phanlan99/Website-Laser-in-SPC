@@ -65,7 +65,7 @@ export default function HBarChart({ data, color, targetColor = "#e8ecf4", valueS
                 className="ch-hbar absolute inset-y-0 left-0 rounded-full"
                 style={{
                   width: `${Math.max(1.5, (d.value / max) * 100)}%`,
-                  background: `linear-gradient(90deg, ${color}cc, ${color})`,
+                  background: color,
                   "--d": `${120 + i * 70}ms`,
                 } as CSSProperties}
               />
@@ -73,7 +73,7 @@ export default function HBarChart({ data, color, targetColor = "#e8ecf4", valueS
           </>
         );
         return d.href ? (
-          <Link key={d.label} href={d.href} className="-mx-2 block rounded-lg px-2 py-1 transition hover:bg-[#f3f6fc]">
+          <Link key={d.label} href={d.href} className="-mx-2 block rounded-lg px-2 py-1 hover:bg-[#f3f6fc]">
             {row}
           </Link>
         ) : (

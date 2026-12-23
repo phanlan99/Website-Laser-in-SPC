@@ -70,7 +70,7 @@ export default function HistoryTable({ rows, rangeLabel, chips, clearHref, detai
   const toTop = () => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#e3e8f2] bg-white/85 shadow-[0_1px_2px_rgba(16,24,40,.04),0_12px_32px_-16px_rgba(16,24,40,.18)] backdrop-blur-md">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#e3e8f2] bg-white shadow-sm">
       {/* Thanh tiêu đề + bộ lọc đang áp dụng */}
       <div className="flex flex-col gap-2.5 border-b border-[#edf1f7] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
@@ -87,7 +87,7 @@ export default function HistoryTable({ rows, rangeLabel, chips, clearHref, detai
                 key={c.label}
                 href={c.href}
                 title="Bỏ bộ lọc này"
-                className="group inline-flex items-center gap-1.5 rounded-full border border-[#d6e0ff] bg-[#eef3ff] py-1 pl-2.5 pr-1.5 text-xs text-[#1d3f8f] transition hover:border-[#2f5bea]/40"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-[#d6e0ff] bg-[#eef3ff] py-1 pl-2.5 pr-1.5 text-xs text-[#1d3f8f] hover:border-[#2f5bea]/40"
               >
                 <span className="text-[#5b6785]">{c.label}:</span>
                 <span className="max-w-40 truncate font-semibold">{c.value}</span>
@@ -121,7 +121,7 @@ export default function HistoryTable({ rows, rangeLabel, chips, clearHref, detai
         ) : (
           <table className="w-full min-w-[1220px] border-collapse text-sm">
             <thead className="sticky top-0 z-10">
-              <tr className="bg-[#f6f8fc]/95 backdrop-blur">
+              <tr className="bg-[#f6f8fc]">
                 <th className="w-14 border-b border-[#e3e8f2] px-4 py-3 text-left text-xs font-semibold text-[#8a94ad] sm:px-5">#</th>
                 {COLUMNS.map((c) => (
                   <th
@@ -144,7 +144,7 @@ export default function HistoryTable({ rows, rangeLabel, chips, clearHref, detai
                   <tr
                     key={r.AUFNR}
                     onClick={() => router.push(href)}
-                    className="group cursor-pointer border-b border-[#f0f3f8] transition-colors odd:bg-white even:bg-[#fafbfe] hover:bg-[#eef3ff]"
+                    className="group cursor-pointer border-b border-[#f0f3f8] odd:bg-white even:bg-[#fafbfe] hover:bg-[#eef3ff]"
                   >
                     <td className="px-4 py-3 tabular-nums text-[#a3acc2] sm:px-5">{start + i + 1}</td>
                     <td className="px-4 py-3">
@@ -201,7 +201,7 @@ export default function HistoryTable({ rows, rangeLabel, chips, clearHref, detai
                       )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#5b6785]">{formatDateTime(r.time_new_update)}</td>
-                    <td className="pr-4 text-[#b8c1d6] transition group-hover:translate-x-0.5 group-hover:text-[#2f5bea]">
+                    <td className="pr-4 text-[#b8c1d6] group-hover:text-[#2f5bea]">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
                         <path d="M9 6l6 6-6 6" />
                       </svg>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import AufnrCharts, { type AufnrChartsProps } from "@/components/statistics/AufnrCharts";
 import AufnrRecordsTable from "@/components/statistics/AufnrRecordsTable";
 import { CARD, StatCard } from "@/components/statistics/StatisticsContent";
@@ -29,6 +30,8 @@ function safeDecode(s: string): string {
 
 /** Trang chi tiết 1 AUFNR: thông tin mã + 4 thẻ số liệu + lịch sử từng lần khắc */
 export async function AufnrDetailView({ params, searchParams }: Props) {
+  // Luôn chạy khi có người mở trang – cho phép dùng new Date() và truy vấn database
+  await connection();
   const aufnr = safeDecode((await params).aufnr).trim();
   const sp = await searchParams;
   const f = resolveFilters(sp);
@@ -51,7 +54,7 @@ export async function AufnrDetailView({ params, searchParams }: Props) {
   }
 
   const scopeBtn = (active: boolean) =>
-    `whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+    `whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold ${
       active ? "bg-white text-[#1d3f8f] shadow-sm" : "text-[#5b6785] hover:text-[#0f1a2e]"
     }`;
 
@@ -61,7 +64,7 @@ export async function AufnrDetailView({ params, searchParams }: Props) {
         <Link
           href={backHref}
           aria-label="Quay lại trang thống kê"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d9e0ec] bg-white text-[#3d4a66] shadow-sm transition hover:border-[#2f5bea] hover:text-[#2f5bea]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d9e0ec] bg-white text-[#3d4a66] shadow-sm hover:border-[#2f5bea] hover:text-[#2f5bea]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 6l-6 6 6 6" />
@@ -83,7 +86,7 @@ export async function AufnrDetailView({ params, searchParams }: Props) {
         <Link
           href={allMachinesHref}
           title="Bỏ lọc máy – xem tất cả máy"
-          className="group inline-flex items-center gap-1.5 rounded-full border border-[#d6e0ff] bg-[#eef3ff] py-1 pl-2.5 pr-1.5 text-xs text-[#1d3f8f] transition hover:border-[#2f5bea]/40"
+          className="group inline-flex items-center gap-1.5 rounded-full border border-[#d6e0ff] bg-[#eef3ff] py-1 pl-2.5 pr-1.5 text-xs text-[#1d3f8f] hover:border-[#2f5bea]/40"
         >
           <span className="text-[#5b6785]">Mã máy:</span>
           <span className="font-mono font-semibold">{machineName(Number(f.machine))}</span>
@@ -94,7 +97,7 @@ export async function AufnrDetailView({ params, searchParams }: Props) {
           </span>
         </Link>
       )}
-      <div className="flex rounded-lg bg-white/80 p-1 shadow-sm ring-1 ring-[#e3e8f2]" aria-label="Phạm vi thời gian">
+      <div className="flex rounded-lg bg-white p-1 shadow-sm ring-1 ring-[#e3e8f2]" aria-label="Phạm vi thời gian">
         <Link href={detailHref(aufnr, query)} aria-current={!all ? "page" : undefined} className={scopeBtn(!all)}>
           {viDate(f.from)} – {viDate(f.to)}
         </Link>
@@ -110,7 +113,7 @@ export async function AufnrDetailView({ params, searchParams }: Props) {
     return (
       <>
         {header}
-        <div className="rounded-2xl border border-[#f3c7c7] bg-[#fff5f5]/90 px-5 py-4 text-sm text-[#b42318]">
+        <div className="rounded-2xl border border-[#f3c7c7] bg-[#fff5f5] px-5 py-4 text-sm text-[#b42318]">
           Không kết nối được database. Kiểm tra cấu hình trong .env.local và mạng tới máy chủ MySQL.
         </div>
       </>
@@ -204,7 +207,7 @@ export async function AufnrDetailView({ params, searchParams }: Props) {
         <StatCard label="Khắc lỗi" value={nf.format(s.errors)} hint={`Trên ${nf.format(s.records)} lần ghi nhận`} icon="alert" tone="red" />
         <StatCard label="Tỉ lệ hoàn thành" value={`${ratio.toFixed(1)}%`} hint="Đã khắc / Số lượng" icon="gauge" tone="violet">
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ecebf7]">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#6a55d8] to-[#2f5bea]" style={{ width: `${Math.min(100, ratio)}%` }} />
+            <div className="h-full rounded-full bg-[#2f5bea]" style={{ width: `${Math.min(100, ratio)}%` }} />
           </div>
         </StatCard>
       </section>
@@ -230,20 +233,20 @@ export function DetailSkeleton() {
   return (
     <>
       <div className="flex items-center gap-3" aria-hidden>
-        <div className="h-9 w-9 animate-pulse rounded-xl bg-white/80" />
-        <div className="h-6 w-56 animate-pulse rounded bg-white/80" />
+        <div className="h-9 w-9 rounded-xl bg-white" />
+        <div className="h-6 w-56 rounded bg-white" />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1.9fr)_repeat(4,minmax(0,1fr))]" aria-hidden>
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className={`${CARD} h-[118px] animate-pulse ${i === 0 ? "col-span-2 xl:col-span-1" : ""}`} />
+          <div key={i} className={`${CARD} h-[118px] ${i === 0 ? "col-span-2 xl:col-span-1" : ""}`} />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3" aria-hidden>
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className={`${CARD} h-[320px] animate-pulse ${i === 1 ? "xl:col-span-2" : ""}`} />
+          <div key={i} className={`${CARD} h-[320px] ${i === 1 ? "xl:col-span-2" : ""}`} />
         ))}
       </div>
-      <div className={`${CARD} h-[520px] animate-pulse`} aria-busy="true" aria-label="Đang tải dữ liệu" />
+      <div className={`${CARD} h-[520px]`} aria-busy="true" aria-label="Đang tải dữ liệu" />
     </>
   );
 }

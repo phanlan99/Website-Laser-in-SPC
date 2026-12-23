@@ -4,9 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 
 /* ==================================================================
    Bộ công cụ biểu đồ dùng chung (SVG thuần, không cần thư viện ngoài)
-   - Animation chỉ chạy khi biểu đồ cuộn vào màn hình
-   - Số liệu đếm tăng dần (count-up)
-   - Tôn trọng prefers-reduced-motion
+   - Hiển thị tĩnh: không animation, không transition, không count-up
    ================================================================== */
 
 export const PALETTE = ["#2f5bea", "#c9a25a", "#16a35a", "#6a55d8", "#0ea5a4", "#e0782f", "#d94c8a", "#64748b"];
@@ -60,23 +58,10 @@ export function useWidth<T extends Element>(): [RefObject<T | null>, number] {
   return [ref, w];
 }
 
-/** Số đếm tăng dần từ 0 tới target khi active */
-export function useCountUp(target: number, active: boolean, duration = 1200): number {
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      const p = reduce ? 1 : Math.min(1, (t - t0) / duration);
-      setV(target * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, active, duration]);
-  return v;
+/** Trước đây đếm tăng dần; nay trả về giá trị cuối ngay (không animation). Giữ chữ ký để tương thích. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function useCountUp(target: number, _active?: boolean, _duration?: number): number {
+  return target;
 }
 
 /** Mốc trục Y "đẹp" (1, 2, 5 × 10ⁿ) */
@@ -100,37 +85,13 @@ export function compact(n: number): string {
 }
 
 /* ------------------------------------------------------------------ */
-/*  CSS animation (React 19 tự gộp, chỉ chèn 1 lần dù nhiều biểu đồ)    */
+/*  CSS dùng chung (React 19 tự gộp, chỉ chèn 1 lần dù nhiều biểu đồ)   */
+/*  Chỉ còn làm mờ mục không được rê chuột – thay đổi tức thì.          */
+/*  Các class ch-bar/ch-fade/ch-line… giữ lại trong JSX nhưng không còn */
+/*  hiệu ứng: biểu đồ hiển thị ngay ở trạng thái cuối.                  */
 /* ------------------------------------------------------------------ */
 const CSS = `
-.ch-bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
-.ch-hbar{transform-origin:0 50%;transform:scaleX(0)}
-.ch-arc,.ch-line{stroke-dasharray:1 1;stroke-dashoffset:1}
-.ch-gauge{stroke-dashoffset:var(--frac)}
-.ch-dot{transform-box:fill-box;transform-origin:center;transform:scale(0)}
-.ch-fade,.ch-area{opacity:0}
-[data-in="true"] .ch-bar{animation:ch-grow-y .9s cubic-bezier(.22,1,.36,1) var(--d,0ms) forwards}
-[data-in="true"] .ch-hbar{animation:ch-grow-x 1.1s cubic-bezier(.22,1,.36,1) var(--d,0ms) forwards}
-[data-in="true"] .ch-arc{animation:ch-draw .9s cubic-bezier(.65,0,.35,1) var(--d,0ms) forwards}
-[data-in="true"] .ch-line{animation:ch-draw 1.6s cubic-bezier(.45,0,.2,1) var(--d,0ms) forwards}
-[data-in="true"] .ch-gauge{animation:ch-gauge 1.4s cubic-bezier(.22,1,.36,1) var(--d,0ms) forwards}
-[data-in="true"] .ch-dot{animation:ch-pop .5s cubic-bezier(.34,1.56,.64,1) var(--d,0ms) forwards}
-[data-in="true"] .ch-fade{animation:ch-fade .6s ease var(--d,0ms) forwards}
-[data-in="true"] .ch-area{animation:ch-fade 1.2s ease var(--d,400ms) forwards}
-.ch-item{transition:opacity .25s ease,filter .25s ease}
 .ch-dim .ch-item:not(.is-hot){opacity:.32}
-.ch-hot-arc{transition:stroke-width .25s ease}
-@keyframes ch-grow-y{to{transform:scaleY(1)}}
-@keyframes ch-grow-x{to{transform:scaleX(1)}}
-@keyframes ch-draw{to{stroke-dashoffset:0}}
-@keyframes ch-gauge{to{stroke-dashoffset:0}}
-@keyframes ch-pop{to{transform:scale(1)}}
-@keyframes ch-fade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  .ch-bar,.ch-hbar,.ch-dot{transform:none!important;animation:none!important}
-  .ch-arc,.ch-line,.ch-gauge{stroke-dashoffset:0!important;animation:none!important}
-  .ch-fade,.ch-area{opacity:1!important;animation:none!important}
-}
 `;
 
 export function ChartStyles() {
@@ -159,7 +120,7 @@ export function ChartCard({
 }) {
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-2xl border border-[#e3e8f2] bg-white/85 p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_28px_-14px_rgba(16,24,40,.16)] backdrop-blur-md sm:p-5 ${className}`}
+      className={`flex min-w-0 flex-col rounded-2xl border border-[#e3e8f2] bg-white p-4 shadow-sm sm:p-5 ${className}`}
     >
       <ChartStyles />
       <header className="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -192,7 +153,7 @@ export function Tip({ x, y, children, align = "center" }: { x: number; y: number
   const tx = align === "center" ? "-50%" : align === "left" ? "0%" : "-100%";
   return (
     <div
-      className="pointer-events-none absolute z-20 min-w-36 rounded-xl border border-[#e3e8f2] bg-white/95 px-3 py-2 text-xs shadow-[0_12px_32px_-10px_rgba(16,24,40,.35)] backdrop-blur"
+      className="pointer-events-none absolute z-20 min-w-36 rounded-xl border border-[#e3e8f2] bg-white px-3 py-2 text-xs shadow-md"
       style={{ left: x, top: y, transform: `translate(${tx}, calc(-100% - 10px))` }}
       role="tooltip"
     >

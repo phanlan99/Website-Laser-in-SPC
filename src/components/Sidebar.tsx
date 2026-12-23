@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { appFont } from "../lib/fonts";
+import { appFont } from "@/lib/fonts";
 
 /* ------------------------------------------------------------------ */
 /*  Nền đồng bộ với BackgroundLaser: xanh than tối, quầng sáng xanh,   */
@@ -153,6 +153,7 @@ function subscribeCollapsed(callback: () => void) {
 }
 
 const noopSubscribe = () => () => {};
+const getYear = () => new Date().getFullYear();
 
 /* ------------------------------------------------------------------ */
 /*  Các khối dùng chung                                                */
@@ -266,14 +267,37 @@ function NavList({
 type SidebarProps = {
   /** Ghi đè danh mục nếu một page cần menu riêng */
   items?: NavItem[];
+  /**
+   * Đường dẫn dùng để tô sáng mục đang chọn.
+   * - Bỏ trống: tự đọc URL bằng usePathname() (dùng cho trang có đường dẫn cố định)
+   * - Truyền sẵn, vd "/statistics": bắt buộc cho trang có đường dẫn động như /statistics/[aufnr],
+   *   vì khi bật cacheComponents Next.js không cho đọc URL lúc build ở các trang này.
+   */
+  activePath?: string;
 };
 
-export default function Sidebar({ items = NAV_ITEMS }: SidebarProps) {
+export default function Sidebar({ items = NAV_ITEMS, activePath }: SidebarProps) {
+  return activePath !== undefined ? (
+    <SidebarView items={items} pathname={activePath} />
+  ) : (
+    <SidebarFromUrl items={items} />
+  );
+}
+
+/** Đọc URL hiện tại rồi vẽ Sidebar */
+function SidebarFromUrl({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  return <SidebarView items={items} pathname={pathname} />;
+}
+
+function SidebarView({ items, pathname }: { items: NavItem[]; pathname: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const collapsed = useSyncExternalStore(subscribeCollapsed, getCollapsed, () => false);
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const year = useSyncExternalStore(noopSubscribe, () => new Date().getFullYear(), () => null);
+  // Năm chỉ lấy ở trình duyệt; lúc build trên server trả về null
+  // (cacheComponents không cho gọi new Date() trong Client Component khi dựng sẵn trang)
+  const year = useSyncExternalStore(noopSubscribe, getYear, () => null);
+  const copyright = year ? `© ${year}` : "©";
 
   const closeMobile = () => setMobileOpen(false);
 
@@ -330,7 +354,7 @@ export default function Sidebar({ items = NAV_ITEMS }: SidebarProps) {
         <NavList items={items} pathname={pathname} compact={collapsed} />
 
         <div className="whitespace-nowrap border-t border-white/[0.06] py-5 text-center text-xs text-[#7d89a3]">
-          {collapsed ? `© ${year}` : `© ${year} Laser Marking`}
+          {collapsed ? copyright : `${copyright} Laser Marking`}
         </div>
       </aside>
 
@@ -390,7 +414,7 @@ export default function Sidebar({ items = NAV_ITEMS }: SidebarProps) {
               <NavList items={items} pathname={pathname} compact={false} onNavigate={closeMobile} />
 
               <div className="border-t border-white/[0.06] px-6 py-5 text-center text-xs text-[#7d89a3]">
-                © {year} Laser Marking
+                {copyright} Laser Marking
               </div>
             </aside>
           </div>,
